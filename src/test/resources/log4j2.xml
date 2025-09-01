@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="INFO">
+
+    <Properties>
+        <Property name="FEATURE_LOG_DIR">target/test-results/logs</Property>
+    </Properties>
+
+    <Appenders>
+
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="[%d{HH:mm:ss}] [%t] %-5level %logger{36} - %msg%n"/>
+        </Console>
+
+        <RollingFile name="AllLogs"
+                     fileName="${FEATURE_LOG_DIR}/all_logs.log"
+                     filePattern="${FEATURE_LOG_DIR}/all_logs-%d{yyyy-MM-dd}.log.gz">
+            <PatternLayout pattern="%d{HH:mm:ss} %-5p %c{1} - %m%n"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="2MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="3">
+                <Delete basePath="${FEATURE_LOG_DIR}" maxDepth="1">
+                    <IfFileName glob="*.log.gz"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <RollingFile name="ScenarioLog"
+                     fileName="${sys:SCENARIO_FILE}"
+                     filePattern="${FEATURE_LOG_DIR}/scenario/scenario-%d{yyyy-MM-dd-HH-mm-ss}-%i.log.gz">
+            <PatternLayout pattern="%d{HH:mm:ss} %-5p %c{1} - %m%n"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="2MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="3"/>
+        </RollingFile>
+
+    </Appenders>
+
+    <Loggers>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AllLogs"/>
+            <AppenderRef ref="ScenarioLog"/>
+        </Root>
+    </Loggers>
+
+</Configuration>
