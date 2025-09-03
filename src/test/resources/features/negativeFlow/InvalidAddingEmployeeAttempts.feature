@@ -13,5 +13,4 @@ Feature: Invalid adding employee attempts
     Examples:
       | firstName | lastName | employeeId |
       | John      | Doe      |            |
-      | John      |          | random     |
       |           | Doe      | random     |

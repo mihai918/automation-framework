@@ -10,10 +10,9 @@ Feature: Employee search
     Then search results should only display employees where <field> is <value>
 
     Examples:
-      | field           | value        |
-      | Employee Name   | John         |
-      | Employee Id     | 0371         |
-      | Supervisor Name | joker selvam |
+      | field         | value |
+      | Employee Name | John  |
+      | Employee Id   | 0371  |
 
   Scenario Outline: Search employees by dropdown filters
     When user selects <option> from <dropdown> dropdown

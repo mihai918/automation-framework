@@ -1,5 +1,6 @@
 package hooks;
 
+import com.microsoft.playwright.Page;
 import config.LoggerManager;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
@@ -9,6 +10,11 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
 import org.apache.logging.log4j.core.LoggerContext;
 import config.PlaywrightManager;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Hooks {
     private static final Logger log = LoggerManager.getLogger(Hooks.class);
@@ -27,6 +33,25 @@ public class Hooks {
 
     @After
     public void tearDown(Scenario scenario) {
+        Page page = PlaywrightManager.getPage();
+
+        try {
+            byte[] screenshot = page.screenshot();
+
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+            String fileName = scenario.getName().replaceAll("[^a-zA-Z0-9_-]", "_") + "_" + timestamp + ".png";
+
+            Path screenshotPath = Path.of("target", "screenshots", fileName);
+            Files.createDirectories(screenshotPath.getParent());
+            Files.write(screenshotPath, screenshot);
+            log.info("Screenshot saved to: {}", screenshotPath.toAbsolutePath());
+
+            scenario.attach(screenshot, "image/png", scenario.getName());
+            log.info("Screenshot attached to scenario");
+        } catch (Exception e) {
+            log.error("Error taking screenshot: {}", e.getMessage());
+        }
+
         if (scenario.isFailed()) {
             log.error("Scenario FAILED: {}", scenario.getName());
         } else {
